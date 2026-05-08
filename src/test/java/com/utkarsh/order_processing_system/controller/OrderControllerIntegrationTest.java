@@ -1,5 +1,6 @@
 package com.utkarsh.order_processing_system.controller;
 
+import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.exception.GlobalExceptionHandler;
@@ -70,6 +71,48 @@ class OrderControllerIntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Invalid order state"))
                 .andExpect(jsonPath("$.detail").value("Only pending orders can be cancelled"));
+    }
+
+    @Test
+    void updateOrderStatusEndpointUpdatesOrderStatus() throws Exception {
+        Order shippedOrder = new Order();
+        shippedOrder.setId(3L);
+        shippedOrder.setCustomerName("Processing Customer");
+        shippedOrder.setCustomerEmail("processing@example.com");
+        shippedOrder.setStatus(OrderStatus.SHIPPED);
+
+        UpdateOrderStatusRequest request = new UpdateOrderStatusRequest();
+        request.setStatus(OrderStatus.SHIPPED);
+
+        when(orderService.updateOrderStatus(3L, request)).thenReturn(shippedOrder);
+
+        mockMvc.perform(patch("/api/orders/{orderId}/status", 3L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "status": "SHIPPED"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(3L))
+                .andExpect(jsonPath("$.status").value(OrderStatus.SHIPPED.name()));
+    }
+
+    @Test
+    void updateOrderStatusEndpointRejectsInvalidTransition() throws Exception {
+        when(orderService.updateOrderStatus(org.mockito.ArgumentMatchers.eq(4L), org.mockito.ArgumentMatchers.any(UpdateOrderStatusRequest.class)))
+                .thenThrow(new InvalidOrderStateException("Invalid Order State from PENDING to DELIVERED"));
+
+        mockMvc.perform(patch("/api/orders/{orderId}/status", 4L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "status": "DELIVERED"
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Invalid order state"))
+                .andExpect(jsonPath("$.detail").value("Invalid Order State from PENDING to DELIVERED"));
     }
 
 }

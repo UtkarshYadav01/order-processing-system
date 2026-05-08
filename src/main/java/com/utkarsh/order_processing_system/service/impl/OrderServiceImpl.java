@@ -2,6 +2,7 @@ package com.utkarsh.order_processing_system.service.impl;
 
 import com.utkarsh.order_processing_system.dto.CreateOrderRequest;
 import com.utkarsh.order_processing_system.dto.OrderItemRequest;
+import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderItem;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
@@ -25,7 +26,7 @@ import java.util.Set;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
-    
+
     // Valid status transitions - only allowed forward progressions
     private static final Map<OrderStatus, Set<OrderStatus>> VALID_TRANSITIONS = Map.of(
             OrderStatus.PENDING, Set.of(OrderStatus.PROCESSING,OrderStatus.CANCELLED),
@@ -82,6 +83,24 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    public Order updateOrderStatus(Long orderId, UpdateOrderStatusRequest request) {
+        log.info("Updating order status id={} targetStatus={}", orderId, request.getStatus());
+
+        Order order = getOrderById(orderId);
+        OrderStatus currentStatus = order.getStatus();
+        OrderStatus targetStatus = request.getStatus();
+
+        validateTransition(currentStatus, targetStatus);
+
+        order.setStatus(targetStatus);
+        Order updatedOrder = orderRepository.save(order);
+        log.info("Updated order status id={} previousStatus={} newStatus={}", orderId, currentStatus, updatedOrder.getStatus());
+        return updatedOrder;
+    }
+
+
+    @Override
+    @Transactional
     public Order cancelOrder(Long orderId) {
         log.info("Cancelling order id={}", orderId);
         Order order = getOrderById(orderId);
@@ -114,6 +133,7 @@ public class OrderServiceImpl implements OrderService {
     private void validateTransition(OrderStatus from, OrderStatus to) {
         Set<OrderStatus> allowed = VALID_TRANSITIONS.getOrDefault(from, Set.of());
         if(!allowed.contains(to)) {
+            log.error("Invalid status transition from={} to={}", from, to);
             throw new InvalidOrderStateException(from,to);
         }
     }

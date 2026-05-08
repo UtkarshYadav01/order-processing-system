@@ -1,6 +1,7 @@
 package com.utkarsh.order_processing_system.controller;
 
 import com.utkarsh.order_processing_system.dto.CreateOrderRequest;
+import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.service.OrderService;
@@ -39,6 +40,11 @@ public class OrderController {
     @GetMapping
     public List<Order> getOrders(@RequestParam(required = false) OrderStatus status) {
         return orderService.getOrders(status);
+    }
+
+    @PatchMapping("/{orderId}/status")
+    public Order updateOrderStatus(@PathVariable Long orderId, @Valid @RequestBody UpdateOrderStatusRequest request) {
+        return orderService.updateOrderStatus(orderId, request);
     }
 
     @PatchMapping("/{orderId}/cancel")

@@ -1,6 +1,7 @@
 package com.utkarsh.order_processing_system.service;
 
 import com.utkarsh.order_processing_system.OrderSystemApplication;
+import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.exception.InvalidOrderStateException;
@@ -79,6 +80,40 @@ class OrderServiceIntegrationTest {
         assertThatThrownBy(() -> orderService.cancelOrder(savedShippedOrder.getId()))
                 .isInstanceOf(InvalidOrderStateException.class)
                 .hasMessage("Only pending orders can be cancelled");
+    }
+
+    @Test
+    void updateOrderStatusAllowsValidTransition() {
+        Order processingOrder = new Order();
+        processingOrder.setCustomerName("Processing Customer");
+        processingOrder.setCustomerEmail("processing@example.com");
+        processingOrder.setStatus(OrderStatus.PROCESSING);
+        processingOrder = orderRepository.save(processingOrder);
+
+        UpdateOrderStatusRequest request = new UpdateOrderStatusRequest();
+        request.setStatus(OrderStatus.SHIPPED);
+
+        Order updatedOrder = orderService.updateOrderStatus(processingOrder.getId(), request);
+
+        assertThat(updatedOrder.getStatus()).isEqualTo(OrderStatus.SHIPPED);
+        assertThat(orderRepository.findById(processingOrder.getId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.SHIPPED);
+    }
+
+    @Test
+    void updateOrderStatusRejectsInvalidTransition() {
+        Order pendingOrder = new Order();
+        pendingOrder.setCustomerName("Pending Customer");
+        pendingOrder.setCustomerEmail("pending@example.com");
+        pendingOrder.setStatus(OrderStatus.PENDING);
+        pendingOrder = orderRepository.save(pendingOrder);
+
+        UpdateOrderStatusRequest request = new UpdateOrderStatusRequest();
+        request.setStatus(OrderStatus.DELIVERED);
+
+        Long orderId = pendingOrder.getId();
+        assertThatThrownBy(() -> orderService.updateOrderStatus(orderId, request))
+                .isInstanceOf(InvalidOrderStateException.class)
+                .hasMessage("Invalid Order State from PENDING to DELIVERED");
     }
 
 }
