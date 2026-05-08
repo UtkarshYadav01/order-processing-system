@@ -1,23 +1,23 @@
 package com.utkarsh.order_processing_system.service;
 
-import com.utkarsh.order_processing_system.dto.CreateOrderRequest;
-import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
-import com.utkarsh.order_processing_system.entity.Order;
+import com.utkarsh.order_processing_system.dto.request.CreateOrderRequest;
+import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.response.OrderResponse;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 
 import java.util.List;
 
 public interface OrderService {
 
-    Order createOrder(CreateOrderRequest request);
+    OrderResponse createOrder(CreateOrderRequest request);
 
-    Order getOrderById(Long orderId);
+    OrderResponse getOrderById(Long orderId);
 
-    List<Order> getOrders(OrderStatus status);
+    List<OrderResponse> getOrders(OrderStatus status);
 
-    Order updateOrderStatus(Long orderId, UpdateOrderStatusRequest request);
+    OrderResponse updateOrderStatus(Long orderId, UpdateOrderStatusRequest request);
 
-    Order cancelOrder(Long orderId);
+    OrderResponse cancelOrder(Long orderId);
 
     int processPendingOrders();
 

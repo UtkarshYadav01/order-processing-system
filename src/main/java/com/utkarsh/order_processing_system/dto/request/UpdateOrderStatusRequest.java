@@ -1,4 +1,4 @@
-package com.utkarsh.order_processing_system.dto;
+package com.utkarsh.order_processing_system.dto.request;
 
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import jakarta.validation.constraints.NotNull;

@@ -1,4 +1,4 @@
-package com.utkarsh.order_processing_system.dto;
+package com.utkarsh.order_processing_system.dto.request;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;

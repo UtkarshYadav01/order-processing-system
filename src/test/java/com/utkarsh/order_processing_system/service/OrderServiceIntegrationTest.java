@@ -1,7 +1,8 @@
 package com.utkarsh.order_processing_system.service;
 
 import com.utkarsh.order_processing_system.OrderSystemApplication;
-import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.response.OrderResponse;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.exception.InvalidOrderStateException;
@@ -61,7 +62,7 @@ class OrderServiceIntegrationTest {
         pendingOrder.setStatus(OrderStatus.PENDING);
         pendingOrder = orderRepository.save(pendingOrder);
 
-        Order cancelledOrder = orderService.cancelOrder(pendingOrder.getId());
+        OrderResponse cancelledOrder = orderService.cancelOrder(pendingOrder.getId());
 
         Order persistedOrder = orderRepository.findById(pendingOrder.getId()).orElseThrow();
 
@@ -93,7 +94,7 @@ class OrderServiceIntegrationTest {
         UpdateOrderStatusRequest request = new UpdateOrderStatusRequest();
         request.setStatus(OrderStatus.SHIPPED);
 
-        Order updatedOrder = orderService.updateOrderStatus(processingOrder.getId(), request);
+        OrderResponse updatedOrder = orderService.updateOrderStatus(processingOrder.getId(), request);
 
         assertThat(updatedOrder.getStatus()).isEqualTo(OrderStatus.SHIPPED);
         assertThat(orderRepository.findById(processingOrder.getId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.SHIPPED);

@@ -1,8 +1,10 @@
 package com.utkarsh.order_processing_system.service.impl;
 
-import com.utkarsh.order_processing_system.dto.CreateOrderRequest;
-import com.utkarsh.order_processing_system.dto.OrderItemRequest;
-import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.request.CreateOrderRequest;
+import com.utkarsh.order_processing_system.dto.request.OrderItemRequest;
+import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.response.OrderItemResponse;
+import com.utkarsh.order_processing_system.dto.response.OrderResponse;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderItem;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
@@ -38,7 +40,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public Order createOrder(CreateOrderRequest request) {
+    public OrderResponse createOrder(CreateOrderRequest request) {
         log.info("Creating order for customerEmail={} with itemCount={}", request.getCustomerEmail(), request.getItems().size());
 
         Order order = Order.builder()
@@ -59,11 +61,15 @@ public class OrderServiceImpl implements OrderService {
         order.recalculateTotalAmount();
         Order savedOrder = orderRepository.save(order);
         log.info("Created order id={} status={} totalAmount={}", savedOrder.getId(), savedOrder.getStatus(), savedOrder.getTotalAmount());
-        return savedOrder;
+        return toOrderResponse(savedOrder);
     }
 
     @Override
-    public Order getOrderById(Long orderId) {
+    public OrderResponse getOrderById(Long orderId) {
+        return toOrderResponse(findOrderById(orderId));
+    }
+
+    private Order findOrderById(Long orderId) {
         log.debug("Fetching order by id={}", orderId);
         return orderRepository.findById(orderId)
                 .orElseThrow(() -> {
@@ -73,20 +79,24 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<Order> getOrders(OrderStatus status) {
+    public List<OrderResponse> getOrders(OrderStatus status) {
         log.debug("Fetching orders with status={}", status);
         if (status == null) {
-            return orderRepository.findAll();
+            return orderRepository.findAll().stream()
+                    .map(this::toOrderResponse)
+                    .toList();
         }
-        return orderRepository.findByStatus(status);
+        return orderRepository.findByStatus(status).stream()
+                .map(this::toOrderResponse)
+                .toList();
     }
 
     @Override
     @Transactional
-    public Order updateOrderStatus(Long orderId, UpdateOrderStatusRequest request) {
+    public OrderResponse updateOrderStatus(Long orderId, UpdateOrderStatusRequest request) {
         log.info("Updating order status id={} targetStatus={}", orderId, request.getStatus());
 
-        Order order = getOrderById(orderId);
+        Order order = findOrderById(orderId);
         OrderStatus currentStatus = order.getStatus();
         OrderStatus targetStatus = request.getStatus();
 
@@ -95,15 +105,15 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(targetStatus);
         Order updatedOrder = orderRepository.save(order);
         log.info("Updated order status id={} previousStatus={} newStatus={}", orderId, currentStatus, updatedOrder.getStatus());
-        return updatedOrder;
+        return toOrderResponse(updatedOrder);
     }
 
 
     @Override
     @Transactional
-    public Order cancelOrder(Long orderId) {
+    public OrderResponse cancelOrder(Long orderId) {
         log.info("Cancelling order id={}", orderId);
-        Order order = getOrderById(orderId);
+        Order order = findOrderById(orderId);
         if (order.getStatus() != OrderStatus.PENDING) {
             log.warn("Cancellation rejected for order id={} currentStatus={}", orderId, order.getStatus());
             throw new InvalidOrderStateException("Only pending orders can be cancelled");
@@ -112,7 +122,7 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(OrderStatus.CANCELLED);
         Order cancelledOrder = orderRepository.save(order);
         log.info("Cancelled order id={} newStatus={}", cancelledOrder.getId(), cancelledOrder.getStatus());
-        return cancelledOrder;
+        return toOrderResponse(cancelledOrder);
     }
 
     @Override
@@ -136,6 +146,31 @@ public class OrderServiceImpl implements OrderService {
             log.error("Invalid status transition from={} to={}", from, to);
             throw new InvalidOrderStateException(from,to);
         }
+    }
+
+    private OrderResponse toOrderResponse(Order order) {
+        return OrderResponse.builder()
+                .id(order.getId())
+                .customerName(order.getCustomerName())
+                .customerEmail(order.getCustomerEmail())
+                .status(order.getStatus())
+                .totalAmount(order.getTotalAmount())
+                .items(order.getOrderItems().stream()
+                        .map(this::toOrderItemResponse)
+                        .toList())
+                .createdAt(order.getCreatedAt())
+                .updatedAt(order.getUpdatedAt())
+                .build();
+    }
+
+    private OrderItemResponse toOrderItemResponse(OrderItem orderItem) {
+        return OrderItemResponse.builder()
+                .id(orderItem.getId())
+                .productName(orderItem.getProductName())
+                .quantity(orderItem.getQuantity())
+                .unitPrice(orderItem.getUnitPrice())
+                .lineTotal(orderItem.getLineTotal())
+                .build();
     }
 
 }

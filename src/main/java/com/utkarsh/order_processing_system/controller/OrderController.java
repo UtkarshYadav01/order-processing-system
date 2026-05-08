@@ -1,8 +1,8 @@
 package com.utkarsh.order_processing_system.controller;
 
-import com.utkarsh.order_processing_system.dto.CreateOrderRequest;
-import com.utkarsh.order_processing_system.dto.UpdateOrderStatusRequest;
-import com.utkarsh.order_processing_system.entity.Order;
+import com.utkarsh.order_processing_system.dto.request.CreateOrderRequest;
+import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.response.OrderResponse;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.service.OrderService;
 import jakarta.validation.Valid;
@@ -28,27 +28,27 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<Order> createOrder(@Valid @RequestBody CreateOrderRequest request) {
+    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
     }
 
     @GetMapping("/{orderId}")
-    public Order getOrderById(@PathVariable Long orderId) {
+    public OrderResponse getOrderById(@PathVariable Long orderId) {
         return orderService.getOrderById(orderId);
     }
 
     @GetMapping
-    public List<Order> getOrders(@RequestParam(required = false) OrderStatus status) {
+    public List<OrderResponse> getOrders(@RequestParam(required = false) OrderStatus status) {
         return orderService.getOrders(status);
     }
 
     @PatchMapping("/{orderId}/status")
-    public Order updateOrderStatus(@PathVariable Long orderId, @Valid @RequestBody UpdateOrderStatusRequest request) {
+    public OrderResponse updateOrderStatus(@PathVariable Long orderId, @Valid @RequestBody UpdateOrderStatusRequest request) {
         return orderService.updateOrderStatus(orderId, request);
     }
 
     @PatchMapping("/{orderId}/cancel")
-    public Order cancelOrder(@PathVariable Long orderId) {
+    public OrderResponse cancelOrder(@PathVariable Long orderId) {
         return orderService.cancelOrder(orderId);
     }
 
