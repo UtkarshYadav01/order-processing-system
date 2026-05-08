@@ -10,11 +10,13 @@ import com.utkarsh.order_processing_system.exception.ResourceNotFoundException;
 import com.utkarsh.order_processing_system.repository.OrderRepository;
 import com.utkarsh.order_processing_system.service.OrderService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -25,6 +27,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order createOrder(CreateOrderRequest request) {
+        log.info("Creating order for customerEmail={} with itemCount={}", request.getCustomerEmail(), request.getItems().size());
+
         Order order = Order.builder()
                 .customerName(request.getCustomerName())
                 .customerEmail(request.getCustomerEmail())
@@ -41,17 +45,24 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.recalculateTotalAmount();
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+        log.info("Created order id={} status={} totalAmount={}", savedOrder.getId(), savedOrder.getStatus(), savedOrder.getTotalAmount());
+        return savedOrder;
     }
 
     @Override
     public Order getOrderById(Long orderId) {
+        log.debug("Fetching order by id={}", orderId);
         return orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+                .orElseThrow(() -> {
+                    log.warn("Order not found for id={}", orderId);
+                    return new ResourceNotFoundException("Order not found with id: " + orderId);
+                });
     }
 
     @Override
     public List<Order> getOrders(OrderStatus status) {
+        log.debug("Fetching orders with status={}", status);
         if (status == null) {
             return orderRepository.findAll();
         }
@@ -61,25 +72,31 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order cancelOrder(Long orderId) {
+        log.info("Cancelling order id={}", orderId);
         Order order = getOrderById(orderId);
         if (order.getStatus() != OrderStatus.PENDING) {
+            log.warn("Cancellation rejected for order id={} currentStatus={}", orderId, order.getStatus());
             throw new InvalidOrderStateException("Only pending orders can be cancelled");
         }
 
         order.setStatus(OrderStatus.CANCELLED);
-        return orderRepository.save(order);
+        Order cancelledOrder = orderRepository.save(order);
+        log.info("Cancelled order id={} newStatus={}", cancelledOrder.getId(), cancelledOrder.getStatus());
+        return cancelledOrder;
     }
 
     @Override
     @Transactional
     public int processPendingOrders() {
         List<Order> orders = orderRepository.findByStatus(OrderStatus.PENDING);
+        log.info("Processing pending orders count={}", orders.size());
 
         for (Order order : orders) {
             order.setStatus(OrderStatus.PROCESSING);
         }
 
         orderRepository.saveAll(orders);
+        log.info("Processed pending orders updatedCount={}", orders.size());
         return orders.size();
     }
 

@@ -13,7 +13,10 @@ public class OrderScheduler {
 
     private final OrderService orderService;
 
-    @Scheduled(fixedDelayString = "${app.orders.scheduler.fixed-delay-ms:300000}")
+    @Scheduled(
+            fixedDelayString = "${app.orders.scheduler.fixed-delay-ms:300000}",
+            initialDelayString = "${app.orders.scheduler.initial-delay-ms:300000}"
+    )
     public void processPendingOrders() {
         int updatedOrders = orderService.processPendingOrders();
         try {
