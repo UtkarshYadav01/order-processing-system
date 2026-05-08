@@ -72,7 +72,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public int advancePendingOrders() {
+    public int processPendingOrders() {
         List<Order> orders = orderRepository.findByStatus(OrderStatus.PENDING);
 
         for (Order order : orders) {

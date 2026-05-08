@@ -16,6 +16,6 @@ public interface OrderService {
 
     Order cancelOrder(Long orderId);
 
-    int advancePendingOrders();
+    int processPendingOrders();
 
 }

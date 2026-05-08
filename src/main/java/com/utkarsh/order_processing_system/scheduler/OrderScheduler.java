@@ -14,10 +14,14 @@ public class OrderScheduler {
     private final OrderService orderService;
 
     @Scheduled(fixedDelayString = "${app.orders.scheduler.fixed-delay-ms:300000}")
-    public void advancePendingOrders() {
-        int updatedOrders = orderService.advancePendingOrders();
-        if (updatedOrders > 0) {
-            log.info("Advanced {} pending orders to PROCESSING", updatedOrders);
+    public void processPendingOrders() {
+        int updatedOrders = orderService.processPendingOrders();
+        try {
+            if (updatedOrders > 0) {
+                log.info("Processed {} pending orders to PROCESSING", updatedOrders);
+            }
+        } catch (Exception e) {
+            log.error("Scheduler failed to process pending orders", e);
         }
     }
 

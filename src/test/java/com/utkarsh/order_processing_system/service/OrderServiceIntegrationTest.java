@@ -28,7 +28,7 @@ class OrderServiceIntegrationTest {
     }
 
     @Test
-    void advancePendingOrdersUpdatesOnlyPendingOrdersToProcessing() {
+    void processPendingOrdersUpdatesOnlyPendingOrdersToProcessing() {
         Order pendingOrder = new Order();
         pendingOrder.setCustomerName("Pending Customer");
         pendingOrder.setCustomerEmail("pending@example.com");
@@ -42,7 +42,7 @@ class OrderServiceIntegrationTest {
         pendingOrder = orderRepository.save(pendingOrder);
         shippedOrder = orderRepository.save(shippedOrder);
 
-        int updatedOrders = orderService.advancePendingOrders();
+        int updatedOrders = orderService.processPendingOrders();
 
         Order updatedPendingOrder = orderRepository.findById(pendingOrder.getId()).orElseThrow();
         Order unchangedShippedOrder = orderRepository.findById(shippedOrder.getId()).orElseThrow();
