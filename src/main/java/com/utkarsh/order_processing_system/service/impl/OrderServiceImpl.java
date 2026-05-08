@@ -25,16 +25,18 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order createOrder(CreateOrderRequest request) {
-        Order order = new Order();
-        order.setCustomerName(request.getCustomerName());
-        order.setCustomerEmail(request.getCustomerEmail());
-        order.setStatus(OrderStatus.PENDING);
+        Order order = Order.builder()
+                .customerName(request.getCustomerName())
+                .customerEmail(request.getCustomerEmail())
+                .status(OrderStatus.PENDING)
+                .build();
 
         for (OrderItemRequest itemRequest : request.getItems()) {
-            OrderItem item = new OrderItem();
-            item.setProductName(itemRequest.getProductName());
-            item.setQuantity(itemRequest.getQuantity());
-            item.setUnitPrice(itemRequest.getUnitPrice());
+            OrderItem item = OrderItem.builder()
+                    .productName(itemRequest.getProductName())
+                    .quantity(itemRequest.getQuantity())
+                    .unitPrice(itemRequest.getUnitPrice())
+                    .build();
             order.addItem(item);
         }
 
