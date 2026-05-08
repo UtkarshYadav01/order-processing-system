@@ -24,6 +24,6 @@ public class OrderItemRequest {
 
     @NotNull(message = "Unit price is required")
     @DecimalMin(value = "0.01", message = "Unit price must be greater than zero")
-    private BigDecimal price;
+    private BigDecimal unitPrice;
 
 }
