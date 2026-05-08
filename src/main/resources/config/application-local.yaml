@@ -1,0 +1,49 @@
+spring:
+
+  # =========================
+  # Datasource Configuration
+  # =========================
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ordersService08052026
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+
+  # =========================
+  # H2 Console Configuration
+  # =========================
+  h2:
+    console:
+      enabled: false
+
+  # =========================
+  # JPA / Hibernate
+  # =========================
+  jpa:
+    database-platform: ${DB_DIALECT:org.hibernate.dialect.PostgreSQLDialect}
+
+    hibernate:
+      ddl-auto: validate
+
+    show-sql: false
+
+    properties:
+      hibernate:
+        format_sql: false
+
+  # =========================
+  # SQL Initialization
+  # =========================
+  sql:
+    init:
+      mode: never
+
+
+# =========================
+# Application Configuration
+# =========================
+app:
+  orders:
+    scheduler:
+      initial-delay-ms: 300000    # 5 minutes
+      fixed-delay-ms: 300000      # 5 minutes
