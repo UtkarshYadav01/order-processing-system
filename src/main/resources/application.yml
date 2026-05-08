@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: order-processing-system
+
+  output:
+    ansi:
+      enabled: ALWAYS
+
+  config:
+    additional-location: classpath:config/
+
+  profiles:
+    active:
+      - dev
+
+server:
+  port: 8081
