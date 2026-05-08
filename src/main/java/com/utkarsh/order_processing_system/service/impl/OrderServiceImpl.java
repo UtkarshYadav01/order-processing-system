@@ -5,6 +5,7 @@ import com.utkarsh.order_processing_system.dto.OrderItemRequest;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderItem;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
+import com.utkarsh.order_processing_system.exception.InvalidOrderStateException;
 import com.utkarsh.order_processing_system.exception.ResourceNotFoundException;
 import com.utkarsh.order_processing_system.repository.OrderRepository;
 import com.utkarsh.order_processing_system.service.OrderService;
@@ -12,8 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -59,9 +58,20 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public int advancePendingOrders(Duration maxPendingAge) {
-        Instant createdBefore = Instant.now().minus(maxPendingAge);
-        List<Order> orders = orderRepository.findByStatusAndCreatedAtBefore(OrderStatus.PENDING, createdBefore);
+    public Order cancelOrder(Long orderId) {
+        Order order = getOrderById(orderId);
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new InvalidOrderStateException("Only pending orders can be cancelled");
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        return orderRepository.save(order);
+    }
+
+    @Override
+    @Transactional
+    public int advancePendingOrders() {
+        List<Order> orders = orderRepository.findByStatus(OrderStatus.PENDING);
 
         for (Order order : orders) {
             order.setStatus(OrderStatus.PROCESSING);

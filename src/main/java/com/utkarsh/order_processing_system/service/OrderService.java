@@ -4,7 +4,6 @@ import com.utkarsh.order_processing_system.dto.CreateOrderRequest;
 import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 
-import java.time.Duration;
 import java.util.List;
 
 public interface OrderService {
@@ -15,6 +14,8 @@ public interface OrderService {
 
     List<Order> getOrders(OrderStatus status);
 
-    int advancePendingOrders(Duration maxPendingAge);
+    Order cancelOrder(Long orderId);
+
+    int advancePendingOrders();
 
 }
