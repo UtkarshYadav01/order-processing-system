@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -23,6 +25,15 @@ import java.util.List;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
+    
+    // Valid status transitions - only allowed forward progressions
+    private static final Map<OrderStatus, Set<OrderStatus>> VALID_TRANSITIONS = Map.of(
+            OrderStatus.PENDING, Set.of(OrderStatus.PROCESSING,OrderStatus.CANCELLED),
+            OrderStatus.PROCESSING, Set.of(OrderStatus.SHIPPED),
+            OrderStatus.SHIPPED, Set.of(OrderStatus.DELIVERED),
+            OrderStatus.DELIVERED, Set.of(),
+            OrderStatus.CANCELLED, Set.of()
+    );
 
     @Override
     @Transactional
@@ -98,6 +109,13 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.saveAll(orders);
         log.info("Processed pending orders updatedCount={}", orders.size());
         return orders.size();
+    }
+
+    private void validateTransition(OrderStatus from, OrderStatus to) {
+        Set<OrderStatus> allowed = VALID_TRANSITIONS.getOrDefault(from, Set.of());
+        if(!allowed.contains(to)) {
+            throw new InvalidOrderStateException(from,to);
+        }
     }
 
 }
