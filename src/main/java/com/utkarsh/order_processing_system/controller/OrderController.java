@@ -2,6 +2,7 @@ package com.utkarsh.order_processing_system.controller;
 
 import com.utkarsh.order_processing_system.dto.request.CreateOrderRequest;
 import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
+import com.utkarsh.order_processing_system.dto.response.ApiResponse;
 import com.utkarsh.order_processing_system.dto.response.OrderResponse;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.service.OrderService;
@@ -28,28 +29,29 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+    public ResponseEntity<ApiResponse<OrderResponse>> createOrder(@Valid @RequestBody CreateOrderRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Order created successfully", orderService.createOrder(request)));
     }
 
     @GetMapping("/{orderId}")
-    public OrderResponse getOrderById(@PathVariable Long orderId) {
-        return orderService.getOrderById(orderId);
+    public ResponseEntity<ApiResponse<OrderResponse>> getOrderById(@PathVariable Long orderId) {
+        return ResponseEntity.ok(ApiResponse.success("Order fetched successfully", orderService.getOrderById(orderId)));
     }
 
     @GetMapping
-    public List<OrderResponse> getOrders(@RequestParam(required = false) OrderStatus status) {
-        return orderService.getOrders(status);
+    public ResponseEntity<ApiResponse<List<OrderResponse>>> getOrders(@RequestParam(required = false) OrderStatus status) {
+        return ResponseEntity.ok(ApiResponse.success("Orders fetched successfully", orderService.getOrders(status)));
     }
 
     @PatchMapping("/{orderId}/status")
-    public OrderResponse updateOrderStatus(@PathVariable Long orderId, @Valid @RequestBody UpdateOrderStatusRequest request) {
-        return orderService.updateOrderStatus(orderId, request);
+    public ResponseEntity<ApiResponse<OrderResponse>> updateOrderStatus(@PathVariable Long orderId, @Valid @RequestBody UpdateOrderStatusRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Order status updated successfully", orderService.updateOrderStatus(orderId, request)));
     }
 
     @PatchMapping("/{orderId}/cancel")
-    public OrderResponse cancelOrder(@PathVariable Long orderId) {
-        return orderService.cancelOrder(orderId);
+    public ResponseEntity<ApiResponse<OrderResponse>> cancelOrder(@PathVariable Long orderId) {
+        return ResponseEntity.ok(ApiResponse.success("Order cancelled successfully", orderService.cancelOrder(orderId)));
     }
 
 }

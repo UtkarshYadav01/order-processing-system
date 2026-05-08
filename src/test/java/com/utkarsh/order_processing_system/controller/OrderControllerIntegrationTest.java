@@ -47,8 +47,10 @@ class OrderControllerIntegrationTest {
         mockMvc.perform(patch("/api/orders/{orderId}/cancel", 1L)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1L))
-                .andExpect(jsonPath("$.status").value(OrderStatus.CANCELLED.name()));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Order cancelled successfully"))
+                .andExpect(jsonPath("$.data.id").value(1L))
+                .andExpect(jsonPath("$.data.status").value(OrderStatus.CANCELLED.name()));
     }
 
     @Test
@@ -58,8 +60,8 @@ class OrderControllerIntegrationTest {
         mockMvc.perform(patch("/api/orders/{orderId}/cancel", 2L)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.title").value("Invalid order state"))
-                .andExpect(jsonPath("$.detail").value("Only pending orders can be cancelled"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Only pending orders can be cancelled"));
     }
 
     @Test
@@ -84,8 +86,10 @@ class OrderControllerIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(3L))
-                .andExpect(jsonPath("$.status").value(OrderStatus.SHIPPED.name()));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Order status updated successfully"))
+                .andExpect(jsonPath("$.data.id").value(3L))
+                .andExpect(jsonPath("$.data.status").value(OrderStatus.SHIPPED.name()));
     }
 
     @Test
@@ -101,8 +105,8 @@ class OrderControllerIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.title").value("Invalid order state"))
-                .andExpect(jsonPath("$.detail").value("Invalid Order State from PENDING to DELIVERED"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid Order State from PENDING to DELIVERED"));
     }
 
 }
