@@ -1,6 +1,5 @@
 package com.utkarsh.order_processing_system.service;
 
-import com.utkarsh.order_processing_system.OrderSystemApplication;
 import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
 import com.utkarsh.order_processing_system.dto.response.OrderResponse;
 import com.utkarsh.order_processing_system.entity.Order;
@@ -15,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(classes = OrderSystemApplication.class)
+@SpringBootTest(classes = OrderServiceIntegrationTest.class)
 class OrderServiceIntegrationTest {
 
     @Autowired
