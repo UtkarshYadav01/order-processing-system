@@ -18,8 +18,8 @@ public class OrderScheduler {
             initialDelayString = "${app.orders.scheduler.initial-delay-ms:300000}"
     )
     public void processPendingOrders() {
-        int updatedOrders = orderService.processPendingOrders();
         try {
+            int updatedOrders = orderService.processPendingOrders();
             if (updatedOrders > 0) {
                 log.info("Processed {} pending orders to PROCESSING", updatedOrders);
             }
