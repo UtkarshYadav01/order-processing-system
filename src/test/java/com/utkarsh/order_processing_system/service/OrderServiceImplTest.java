@@ -126,7 +126,7 @@ class OrderServiceImplTest {
         List<OrderResponse> result = orderService.getOrders(OrderStatus.PENDING);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(result.getFirst().getStatus()).isEqualTo(OrderStatus.PENDING);
         verify(orderRepository).findByStatus(OrderStatus.PENDING);
         verify(orderRepository, never()).findAll();
     }
