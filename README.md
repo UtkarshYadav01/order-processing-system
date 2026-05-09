@@ -189,10 +189,19 @@ Run all tests:
 ./mvnw test
 ```
 
-| Class | Type | Tests |
-|---|---|---|
-| `OrderServiceImplTest` | Unit (Mockito, no Spring context) | 11 |
-| `OrderControllerTest` | Web layer (`@WebMvcTest`) | 14 |
+| Class | Location | Type | Tests |
+|---|---|---|---|
+| `OrderServiceImplTest` | `service/impl/` | Unit (Mockito, no Spring context) | 11 |
+| `OrderControllerTest` | `controller/` | Web layer (`@WebMvcTest`) | 14 |
+
+Test files must be placed under:
+```
+src/test/java/com/utkarsh/order_processing_system/
+├── controller/
+│   └── OrderControllerTest.java
+└── service/impl/
+    └── OrderServiceImplTest.java
+```
 
 **`OrderServiceImplTest`** covers: `createOrder`, `getOrderById` (found + not found), `getOrders` (all + filtered), `updateOrderStatus` (valid transition + invalid + not found), `cancelOrder` (PENDING + non-PENDING + not found), `processPendingOrders` (count + zero).
 
