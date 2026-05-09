@@ -181,6 +181,25 @@ Content-Type: application/json
 
 ---
 
+## Testing
+
+Run all tests:
+
+```bash
+./mvnw test
+```
+
+| Class | Type | Tests |
+|---|---|---|
+| `OrderServiceImplTest` | Unit (Mockito, no Spring context) | 11 |
+| `OrderControllerTest` | Web layer (`@WebMvcTest`) | 14 |
+
+**`OrderServiceImplTest`** covers: `createOrder`, `getOrderById` (found + not found), `getOrders` (all + filtered), `updateOrderStatus` (valid transition + invalid + not found), `cancelOrder` (PENDING + non-PENDING + not found), `processPendingOrders` (count + zero).
+
+**`OrderControllerTest`** covers: request validation (blank name, bad email, empty items, zero quantity), happy-path responses, 404 on missing order, 409 on invalid transition and non-PENDING cancel, 400 on missing request body fields.
+
+---
+
 ## Error Handling
 
 | Scenario | HTTP Status |
