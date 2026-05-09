@@ -31,7 +31,7 @@ public class OrderServiceImpl implements OrderService {
 
     // Valid status transitions - only allowed forward progressions
     private static final Map<OrderStatus, Set<OrderStatus>> VALID_TRANSITIONS = Map.of(
-            OrderStatus.PENDING, Set.of(OrderStatus.PROCESSING,OrderStatus.CANCELLED),
+            OrderStatus.PENDING, Set.of(OrderStatus.PROCESSING, OrderStatus.CANCELLED),
             OrderStatus.PROCESSING, Set.of(OrderStatus.SHIPPED),
             OrderStatus.SHIPPED, Set.of(OrderStatus.DELIVERED),
             OrderStatus.DELIVERED, Set.of(),
@@ -128,23 +128,16 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public int processPendingOrders() {
-        List<Order> orders = orderRepository.findByStatus(OrderStatus.PENDING);
-        log.info("Processing pending orders count={}", orders.size());
-
-        for (Order order : orders) {
-            order.setStatus(OrderStatus.PROCESSING);
-        }
-
-        orderRepository.saveAll(orders);
-        log.info("Processed pending orders updatedCount={}", orders.size());
-        return orders.size();
+        int count = orderRepository.bulkUpdateStatus(OrderStatus.PENDING, OrderStatus.PROCESSING);
+        log.info("Bulk updated {} pending orders to PROCESSING", count);
+        return count;
     }
 
     private void validateTransition(OrderStatus from, OrderStatus to) {
         Set<OrderStatus> allowed = VALID_TRANSITIONS.getOrDefault(from, Set.of());
-        if(!allowed.contains(to)) {
+        if (!allowed.contains(to)) {
             log.error("Invalid status transition from={} to={}", from, to);
-            throw new InvalidOrderStateException(from,to);
+            throw new InvalidOrderStateException(from, to);
         }
     }
 
