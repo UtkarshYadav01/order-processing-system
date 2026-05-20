@@ -17,6 +17,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.scheduling.annotation.Async;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -65,6 +66,7 @@ public class Order {
         item.setOrder(this);
     }
 
+    @Async
     public void recalculateTotalAmount() {
         totalAmount = orderItems.stream()
                 .map(OrderItem::getLineTotal)

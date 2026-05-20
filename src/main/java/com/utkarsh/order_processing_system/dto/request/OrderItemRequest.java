@@ -15,6 +15,9 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class OrderItemRequest {
 
+    @NotNull(message = "Product id is required")
+    private Long productId;
+
     @NotBlank(message = "Product name is required")
     private String productName;
 

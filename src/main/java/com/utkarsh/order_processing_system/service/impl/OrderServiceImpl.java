@@ -1,5 +1,6 @@
 package com.utkarsh.order_processing_system.service.impl;
 
+import com.utkarsh.order_processing_system.client.InventoryClient;
 import com.utkarsh.order_processing_system.dto.request.CreateOrderRequest;
 import com.utkarsh.order_processing_system.dto.request.OrderItemRequest;
 import com.utkarsh.order_processing_system.dto.request.UpdateOrderStatusRequest;
@@ -9,6 +10,7 @@ import com.utkarsh.order_processing_system.entity.Order;
 import com.utkarsh.order_processing_system.entity.OrderItem;
 import com.utkarsh.order_processing_system.entity.OrderStatus;
 import com.utkarsh.order_processing_system.exception.InvalidOrderStateException;
+import com.utkarsh.order_processing_system.exception.InventoryServiceException;
 import com.utkarsh.order_processing_system.exception.ResourceNotFoundException;
 import com.utkarsh.order_processing_system.repository.OrderRepository;
 import com.utkarsh.order_processing_system.service.OrderService;
@@ -28,6 +30,7 @@ import java.util.Set;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
+    private final InventoryClient inventoryClient;
 
     // Valid status transitions - only allowed forward progressions
     private static final Map<OrderStatus, Set<OrderStatus>> VALID_TRANSITIONS = Map.of(
@@ -41,8 +44,22 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
-        log.info("Creating order for customerEmail={} with itemCount={}", request.getCustomerEmail(), request.getItems().size());
 
+        // 1. Validate inventory
+        for (OrderItemRequest itemRequest : request.getItems()) {
+
+            Integer available =
+                    inventoryClient.getAvailableQuantity(
+                            itemRequest.getProductId());
+
+            if (available < itemRequest.getQuantity()) {
+                throw new InventoryServiceException(
+                        "Insufficient stock for productId="
+                                + itemRequest.getProductId());
+            }
+        }
+
+        // 2. Create order
         Order order = Order.builder()
                 .customerName(request.getCustomerName())
                 .customerEmail(request.getCustomerEmail())
@@ -50,19 +67,30 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         for (OrderItemRequest itemRequest : request.getItems()) {
+
             OrderItem item = OrderItem.builder()
                     .productName(itemRequest.getProductName())
                     .quantity(itemRequest.getQuantity())
                     .unitPrice(itemRequest.getUnitPrice())
                     .build();
+
             order.addItem(item);
         }
 
         order.recalculateTotalAmount();
+
         Order savedOrder = orderRepository.save(order);
-        log.info("Created order id={} status={} totalAmount={}", savedOrder.getId(), savedOrder.getStatus(), savedOrder.getTotalAmount());
+
+        // 3. Reduce inventory
+        for (OrderItemRequest itemRequest : request.getItems()) {
+
+            inventoryClient.reduceQuantity(
+                    itemRequest.getProductId(),
+                    itemRequest.getQuantity());
+        }
+
         return toOrderResponse(savedOrder);
-    }
+}
 
     @Override
     public OrderResponse getOrderById(Long orderId) {

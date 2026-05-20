@@ -248,13 +248,19 @@ class OrderServiceImplTest {
     }
 
     private void setAuditFields(Order order) {
+
         try {
             var createdAt = Order.class.getDeclaredField("createdAt");
             var updatedAt = Order.class.getDeclaredField("updatedAt");
+
             createdAt.setAccessible(true);
             updatedAt.setAccessible(true);
+
             createdAt.set(order, Instant.now());
             updatedAt.set(order, Instant.now());
-        } catch (Exception ignored) {}
+
+        } catch (Exception _) {
+            // Ignored intentionally for test setup
+        }
     }
 }
